@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Café Oasis — Rapport de Service</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================
+     TOKENS
+  ============================================ */
+  :root {
+    --bg:        #0A0A0A;
+    --surface:   #111008;
+    --card:      #161208;
+    --border:    #2A2010;
+    --gold:      #C9932A;
+    --gold-dim:  #8B5E1A;
+    --gold-glow: rgba(201,147,42,0.15);
+    --brown:     #6B4226;
+    --text:      #F5F0E8;
+    --text-dim:  #9A8E7A;
+    --text-muted:#4A4035;
+    --success:   #4CAF50;
+    --error:     #E05252;
+    --radius:    12px;
+    --radius-sm: 8px;
+    --shadow:    0 4px 24px rgba(0,0,0,0.6);
+  }
+
+  /* ============================================
+     RESET & BASE
+  ============================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ============================================
+     BACKGROUND TEXTURE
+  ============================================ */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201,147,42,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 90% 80%, rgba(107,66,38,0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ============================================
+     GOLD DIVIDER (Signature element)
+  ============================================ */
+  .gold-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, var(--gold) 30%, var(--gold) 70%, transparent 100%);
+    margin: 0 auto;
+    max-width: 600px;
+    opacity: 0.5;
+  }
+
+  .gold-line-full {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, var(--gold-dim) 20%, var(--gold) 50%, var(--gold-dim) 80%, transparent 100%);
+    opacity: 0.35;
+  }
+
+  /* ============================================
+     HEADER
+  ============================================ */
+  header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 48px 24px 36px;
+  }
+
+  .logo-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px; height: 72px;
+    border: 1.5px solid var(--gold-dim);
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    background: radial-gradient(circle, rgba(201,147,42,0.1) 0%, transparent 70%);
+    animation: pulse-ring 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(201,147,42,0.2); }
+    50% { box-shadow: 0 0 0 12px rgba(201,147,42,0); }
+  }
+
+  .logo-icon {
+    font-size: 32px;
+    line-height: 1;
+    filter: drop-shadow(0 0 8px rgba(201,147,42,0.4));
+  }
+
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 44px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background: linear-gradient(135deg, var(--gold) 0%, #E8C070 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-transform: uppercase;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .datetime-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 20px;
+    padding: 10px 24px;
+    background: rgba(201,147,42,0.06);
+    border: 1px solid rgba(201,147,42,0.15);
+    border-radius: 100px;
+    font-size: 13px;
+    color: var(--text-dim);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .datetime-bar span { display: flex; align-items: center; gap: 6px; }
+  .datetime-bar strong { color: var(--gold); font-weight: 500; }
+
+  /* ============================================
+     MAIN CONTAINER
+  ============================================ */
+  main {
+    position: relative; z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 16px 64px;
+  }
+
+  /* ============================================
+     SECTIONS
+  ============================================ */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    margin-top: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .section:hover {
+    border-color: rgba(201,147,42,0.25);
+  }
+
+  .section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .section:hover::before { opacity: 1; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    background: rgba(201,147,42,0.12);
+    border: 1px solid rgba(201,147,42,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .section-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-top: 1px;
+  }
+
+  /* ============================================
+     FORM ELEMENTS
+  ============================================ */
+  .field-group {
+    display: grid;
+    gap: 14px;
+  }
+
+  .field-group.cols-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .field-group.cols-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  @media (max-width: 520px) {
+    .field-group.cols-2,
+    .field-group.cols-3 { grid-template-columns: 1fr; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  label .req { color: var(--gold); margin-left: 2px; }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold-dim);
+    background: rgba(201,147,42,0.04);
+    box-shadow: 0 0 0 3px rgba(201,147,42,0.1);
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23C9932A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  select option {
+    background: #1A1208;
+    color: var(--text);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.5;
+  }
+
+  /* ============================================
+     RADIO GROUP (Type de service)
+  ============================================ */
+  .radio-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .radio-card {
+    position: relative;
+  }
+
+  .radio-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0; height: 0;
+  }
+
+  .radio-card label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.25s;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .radio-card label .radio-icon { font-size: 20px; }
+  .radio-card label .radio-text { display: flex; flex-direction: column; }
+  .radio-card label .radio-main { font-size: 13px; font-weight: 500; color: var(--text); }
+  .radio-card label .radio-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .radio-card input:checked + label {
+    border-color: var(--gold-dim);
+    background: rgba(201,147,42,0.08);
+    box-shadow: 0 0 0 1px rgba(201,147,42,0.3);
+  }
+
+  .radio-card input:checked + label .radio-main { color: var(--gold); }
+
+  /* ============================================
+     AMOUNT DISPLAY
+  ============================================ */
+  .amount-display {
+    grid-column: 1 / -1;
+    padding: 14px 16px;
+    background: rgba(201,147,42,0.06);
+    border: 1px solid rgba(201,147,42,0.2);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .amount-display .amount-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .amount-display .amount-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* ============================================
+     GPS STATUS
+  ============================================ */
+  .gps-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: rgba(255,255,255,0.02);
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .gps-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .gps-dot.locating {
+    background: var(--gold);
+    animation: blink 1s ease-in-out infinite;
+  }
+
+  .gps-dot.success { background: var(--success); }
+  .gps-dot.error { background: var(--error); }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .gps-coords {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .gps-map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--gold);
+    text-decoration: none;
+    padding: 6px 12px;
+    border: 1px solid rgba(201,147,42,0.25);
+    border-radius: 100px;
+    transition: background 0.2s;
+  }
+
+  .gps-map-link:hover { background: rgba(201,147,42,0.1); }
+
+  /* ============================================
+     SUBMIT BUTTON
+  ============================================ */
+  .submit-wrapper {
+    margin-top: 24px;
+    text-align: center;
+  }
+
+  .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 400px;
+    padding: 18px 32px;
+    background: linear-gradient(135deg, var(--gold) 0%, #E8B84B 50%, var(--gold) 100%);
+    background-size: 200% 100%;
+    color: #0A0800;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-position 0.4s, transform 0.2s, box-shadow 0.3s;
+    box-shadow: 0 4px 20px rgba(201,147,42,0.35);
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+  }
+
+  .btn-submit:hover {
+    background-position: 100% 0;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(201,147,42,0.5);
+  }
+
+  .btn-submit:active {
+    transform: translateY(0);
+  }
+
+  .btn-submit .wa-icon { font-size: 20px; }
+
+  /* Ripple */
+  .btn-submit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255,255,255,0.25) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .btn-submit:active::after { opacity: 1; }
+
+  /* ============================================
+     TOAST
+  ============================================ */
+  .toast {
+    position: fixed;
+    bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--card);
+    border: 1px solid var(--gold-dim);
+    border-radius: var(--radius);
+    padding: 14px 22px;
+    font-size: 14px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 100;
+    box-shadow: var(--shadow);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s;
+    opacity: 0;
+    white-space: nowrap;
+    max-width: 90vw;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .toast.error { border-color: var(--error); }
+  .toast .toast-icon { font-size: 18px; }
+
+  /* ============================================
+     FOOTER
+  ============================================ */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 0 24px 40px;
+  }
+
+  .footer-text {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    margin-top: 12px;
+  }
+
+  /* ============================================
+     SECTION INTRO SPACING
+  ============================================ */
+  .page-intro {
+    text-align: center;
+    padding: 8px 0 24px;
+    position: relative; z-index: 1;
+  }
+
+  .page-intro p {
+    font-size: 13px;
+    color: var(--text-dim);
+    max-width: 420px;
+    margin: 8px auto 0;
+    line-height: 1.7;
+  }
+
+  /* ============================================
+     VALIDATION
+  ============================================ */
+  .field.error label { color: var(--error); }
+  .field.error input,
+  .field.error select,
+  .field.error textarea {
+    border-color: var(--error);
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ============================
+     HEADER
+============================= -->
+<header>
+  <div class="logo-mark">
+    <span class="logo-icon">☕</span>
+  </div>
+  <div class="brand-name">Café Oasis</div>
+  <div class="brand-sub">Système de Suivi des Services</div>
+  <div class="datetime-bar">
+    <span>📅 <strong id="live-date">—</strong></span>
+    <span>⏰ <strong id="live-time">—</strong></span>
+  </div>
+</header>
+
+<div class="gold-line-full"></div>
+
+<div class="page-intro">
+  <p>Remplissez ce formulaire à chaque début ou fin de service pour transmettre votre rapport au responsable.</p>
+</div>
+
+<!-- ============================
+     MAIN FORM
+============================= -->
+<main>
+  <form id="shift-form" novalidate>
+
+    <!-- Section 1: Employé -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">👤</div>
+        <div>
+          <div class="section-title">Informations Employé</div>
+          <div class="section-subtitle">Identification du personnel</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field" id="f-name">
+          <label>Nom complet <span class="req">*</span></label>
+          <input type="text" id="emp-name" placeholder="Ex. Youssef El Alaoui" autocomplete="name">
+        </div>
+        <div class="field-group cols-2">
+          <div class="field" id="f-poste">
+            <label>Poste <span class="req">*</span></label>
+            <select id="emp-poste">
+              <option value="">— Sélectionner —</option>
+              <option value="Barista">☕ Barista</option>
+              <option value="Serveur">🍽️ Serveur</option>
+              <option value="Cuisinier">👨‍🍳 Cuisinier</option>
+              <option value="Agent Polyvalent">🔧 Agent Polyvalent</option>
+              <option value="Responsable">🏅 Responsable</option>
+            </select>
+          </div>
+          <div class="field" id="f-tel">
+            <label>Téléphone <span class="req">*</span></label>
+            <input type="tel" id="emp-tel" placeholder="+212 6XX XXX XXX">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Type de service -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">🔄</div>
+        <div>
+          <div class="section-title">Type de Service</div>
+          <div class="section-subtitle">Début ou fin de service</div>
+        </div>
+      </div>
+      <div class="radio-group" id="f-type">
+        <div class="radio-card">
+          <input type="radio" name="service-type" id="type-debut" value="Début de service">
+          <label for="type-debut">
+            <span class="radio-icon">🟢</span>
+            <span class="radio-text">
+              <span class="radio-main">Début de service</span>
+              <span class="radio-sub">Prise de poste</span>
+            </span>
+          </label>
+        </div>
+        <div class="radio-card">
+          <input type="radio" name="service-type" id="type-fin" value="Fin de service">
+          <label for="type-fin">
+            <span class="radio-icon">🔴</span>
+            <span class="radio-text">
+              <span class="radio-main">Fin de service</span>
+              <span class="radio-sub">Clôture du service</span>
+            </span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Transactions -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">💰</div>
+        <div>
+          <div class="section-title">Transactions du Service</div>
+          <div class="section-subtitle">Récapitulatif financier et ventes</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-group cols-2">
+          <div class="field">
+            <label>Montant Espèces (MAD)</label>
+            <input type="number" id="montant-especes" placeholder="0.00" min="0" step="0.01">
+          </div>
+          <div class="field">
+            <label>Montant TPE (MAD)</label>
+            <input type="number" id="montant-tpe" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="amount-display">
+          <span class="amount-label">📊 Chiffre d'affaires total</span>
+          <span class="amount-value" id="ca-total">0,00 MAD</span>
+        </div>
+        <div class="field-group cols-3">
+          <div class="field">
+            <label>☕ Cafés vendus</label>
+            <input type="number" id="nb-cafes" placeholder="0" min="0">
+          </div>
+          <div class="field">
+            <label>🥤 Boissons froides</label>
+            <input type="number" id="nb-boissons" placeholder="0" min="0">
+          </div>
+          <div class="field">
+            <label>🍪 Snacks vendus</label>
+            <input type="number" id="nb-snacks" placeholder="0" min="0">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: État du café -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">🧹</div>
+        <div>
+          <div class="section-title">État du Café</div>
+          <div class="section-subtitle">Propreté et équipements</div>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div class="field" id="f-proprete">
+          <label>État de propreté <span class="req">*</span></label>
+          <select id="etat-proprete">
+            <option value="">— Sélectionner —</option>
+            <option value="Excellent ✨">✨ Excellent</option>
+            <option value="Bon 👍">👍 Bon</option>
+            <option value="Moyen ⚠️">⚠️ Moyen</option>
+            <option value="À améliorer 🔴">🔴 À améliorer</option>
+          </select>
+        </div>
+        <div class="field" id="f-equip">
+          <label>État des équipements <span class="req">*</span></label>
+          <select id="etat-equip">
+            <option value="">— Sélectionner —</option>
+            <option value="Bon ✅">✅ Bon</option>
+            <option value="Panne mineure ⚠️">⚠️ Panne mineure</option>
+            <option value="Panne importante 🚨">🚨 Panne importante</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Remarques -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">📝</div>
+        <div>
+          <div class="section-title">Remarques</div>
+          <div class="section-subtitle">Observations libres</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Commentaires et observations</label>
+        <textarea id="remarques" placeholder="Décrivez tout incident, besoin particulier ou note importante pour le responsable..."></textarea>
+      </div>
+    </div>
+
+    <!-- Section 6: GPS -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">📍</div>
+        <div>
+          <div class="section-title">Position GPS</div>
+          <div class="section-subtitle">Localisation automatique</div>
+        </div>
+      </div>
+      <div class="gps-status" id="gps-status">
+        <div class="gps-dot locating" id="gps-dot"></div>
+        <span id="gps-label">Localisation en cours...</span>
+      </div>
+      <div class="gps-coords" id="gps-coords" style="display:none">
+        <div class="field">
+          <label>Latitude</label>
+          <input type="text" id="gps-lat" readonly placeholder="—">
+        </div>
+        <div class="field">
+          <label>Longitude</label>
+          <input type="text" id="gps-lon" readonly placeholder="—">
+        </div>
+      </div>
+      <div id="gps-map-wrap" style="display:none">
+        <a id="gps-map-link" href="#" target="_blank" class="gps-map-link">
+          🗺️ Voir sur Google Maps
+        </a>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-wrapper">
+      <button type="submit" class="btn-submit">
+        <span class="wa-icon">💬</span>
+        Envoyer le rapport
+      </button>
+    </div>
+
+  </form>
+</main>
+
+<div class="gold-line-full" style="margin-bottom:16px"></div>
+<footer>
+  <div class="footer-text">© 2025 Café Oasis · Système de rapport de service</div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <span id="toast-msg">Rapport envoyé avec succès !</span>
+</div>
+
+<!-- ============================
+     JAVASCRIPT
+============================= -->
+<script>
+  /* ==================
+     LIVE DATETIME
+  ================== */
+  const MONTHS_FR = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const DAYS_FR = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+
+  function updateClock() {
+    const now = new Date();
+    const day = DAYS_FR[now.getDay()];
+    const date = `${day} ${now.getDate()} ${MONTHS_FR[now.getMonth()]} ${now.getFullYear()}`;
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    const ss = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('live-date').textContent = date;
+    document.getElementById('live-time').textContent = `${hh}:${mm}:${ss}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  /* ==================
+     CA TOTAL AUTO
+  ================== */
+  const espField = document.getElementById('montant-especes');
+  const tpeField = document.getElementById('montant-tpe');
+  const caDisplay = document.getElementById('ca-total');
+
+  function updateCA() {
+    const esp = parseFloat(espField.value) || 0;
+    const tpe = parseFloat(tpeField.value) || 0;
+    const total = esp + tpe;
+    caDisplay.textContent = total.toLocaleString('fr-MA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MAD';
+  }
+
+  espField.addEventListener('input', updateCA);
+  tpeField.addEventListener('input', updateCA);
+
+  /* ==================
+     GPS
+  ================== */
+  let gpsData = { lat: null, lon: null, mapUrl: null };
+
+  function initGPS() {
+    if (!navigator.geolocation) {
+      setGPSStatus('error', '⚠️ Géolocalisation non supportée');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        gpsData.lat = pos.coords.latitude.toFixed(6);
+        gpsData.lon = pos.coords.longitude.toFixed(6);
+        gpsData.mapUrl = `https://maps.google.com/maps?q=${gpsData.lat},${gpsData.lon}`;
+
+        document.getElementById('gps-lat').value = gpsData.lat;
+        document.getElementById('gps-lon').value = gpsData.lon;
+        document.getElementById('gps-map-link').href = gpsData.mapUrl;
+
+        document.getElementById('gps-coords').style.display = 'grid';
+        document.getElementById('gps-map-wrap').style.display = 'block';
+        setGPSStatus('success', '✅ Position obtenue');
+      },
+      err => {
+        const msgs = {
+          1: '🔒 Permission refusée',
+          2: '📡 Signal GPS indisponible',
+          3: '⏱️ Délai dépassé'
+        };
+        setGPSStatus('error', msgs[err.code] || '❌ Erreur GPS');
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }
+
+  function setGPSStatus(type, msg) {
+    const dot = document.getElementById('gps-dot');
+    const label = document.getElementById('gps-label');
+    dot.className = 'gps-dot ' + type;
+    label.textContent = msg;
+  }
+
+  initGPS();
+
+  /* ==================
+     VALIDATION
+  ================== */
+  function validateField(id, condition) {
+    const wrapper = document.getElementById('f-' + id);
+    if (!wrapper) return condition;
+    if (!condition) { wrapper.classList.add('error'); }
+    else { wrapper.classList.remove('error'); }
+    return condition;
+  }
+
+  function validate() {
+    const name = document.getElementById('emp-name').value.trim();
+    const poste = document.getElementById('emp-poste').value;
+    const tel = document.getElementById('emp-tel').value.trim();
+    const type = document.querySelector('input[name="service-type"]:checked');
+    const proprete = document.getElementById('etat-proprete').value;
+    const equip = document.getElementById('etat-equip').value;
+
+    let ok = true;
+    if (!validateField('name', name.length > 0)) ok = false;
+    if (!validateField('poste', poste.length > 0)) ok = false;
+    if (!validateField('tel', tel.length > 0)) ok = false;
+    if (!validateField('proprete', proprete.length > 0)) ok = false;
+    if (!validateField('equip', equip.length > 0)) ok = false;
+
+    const typeWrap = document.getElementById('f-type');
+    if (!type) {
+      typeWrap && typeWrap.classList.add('error');
+      ok = false;
+    } else {
+      typeWrap && typeWrap.classList.remove('error');
+    }
+
+    return ok;
+  }
+
+  /* ==================
+     TOAST
+  ================== */
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    const icon = document.getElementById('toast-icon');
+    const label = document.getElementById('toast-msg');
+    icon.textContent = type === 'success' ? '✅' : '❌';
+    label.textContent = msg;
+    t.className = 'toast show' + (type === 'error' ? ' error' : '');
+    setTimeout(() => { t.className = 'toast'; }, 3500);
+  }
+
+  /* ==================
+     FORMAT & SEND
+  ================== */
+  document.getElementById('shift-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    if (!validate()) {
+      showToast('Veuillez remplir les champs obligatoires.', 'error');
+      return;
+    }
+
+    const now = new Date();
+    const date = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+    const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+    const name = document.getElementById('emp-name').value.trim();
+    const poste = document.getElementById('emp-poste').value;
+    const tel = document.getElementById('emp-tel').value.trim();
+    const type = document.querySelector('input[name="service-type"]:checked').value;
+    const especes = parseFloat(document.getElementById('montant-especes').value) || 0;
+    const tpe = parseFloat(document.getElementById('montant-tpe').value) || 0;
+    const ca = especes + tpe;
+    const nbCafes = document.getElementById('nb-cafes').value || '0';
+    const nbBoissons = document.getElementById('nb-boissons').value || '0';
+    const nbSnacks = document.getElementById('nb-snacks').value || '0';
+    const proprete = document.getElementById('etat-proprete').value;
+    const equip = document.getElementById('etat-equip').value;
+    const remarques = document.getElementById('remarques').value.trim() || 'Aucune';
+
+    const lat = gpsData.lat || 'Non disponible';
+    const lon = gpsData.lon || 'Non disponible';
+    const mapUrl = gpsData.mapUrl || 'Non disponible';
+
+    const msg = [
+      `☕ *RAPPORT CAFÉ OASIS*`,
+      `━━━━━━━━━━━━━━━━━━━━━━`,
+      ``,
+      `📅 *Date :* ${date}`,
+      `⏰ *Heure :* ${time}`,
+      ``,
+      `👤 *Employé :* ${name}`,
+      `📋 *Poste :* ${poste}`,
+      `📞 *Téléphone :* ${tel}`,
+      ``,
+      `🔄 *Type :* ${type}`,
+      ``,
+      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `💰 *TRANSACTIONS*`,
+      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `💵 *Espèces :* ${especes.toFixed(2)} MAD`,
+      `💳 *TPE :* ${tpe.toFixed(2)} MAD`,
+      `📊 *Chiffre d'affaires :* ${ca.toFixed(2)} MAD`,
+      ``,
+      `☕ *Cafés vendus :* ${nbCafes}`,
+      `🥤 *Boissons froides :* ${nbBoissons}`,
+      `🍪 *Snacks vendus :* ${nbSnacks}`,
+      ``,
+      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `🔍 *ÉTAT DU CAFÉ*`,
+      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `🧹 *Propreté :* ${proprete}`,
+      `⚙️ *Équipements :* ${equip}`,
+      ``,
+      `📝 *Remarques :* ${remarques}`,
+      ``,
+      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `📍 *POSITION GPS*`,
+      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `🌐 *Latitude :* ${lat}`,
+      `🌐 *Longitude :* ${lon}`,
+      `🗺️ *Google Maps :* ${mapUrl}`,
+    ].join('\n');
+
+    const encodedMsg = encodeURIComponent(msg);
+    const waUrl = `https://api.whatsapp.com/send?phone=212708818882&text=${encodedMsg}`;
+    window.open(waUrl, '_blank');
+    showToast('Rapport envoyé via WhatsApp ✅');
+  });
+</script>
+</body>
+</html>
